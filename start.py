@@ -8,7 +8,18 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 VENV_PYTHON = PROJECT_ROOT / ".venv" / "bin" / "python"
 
 
+def _is_docker_container() -> bool:
+    return Path("/.dockerenv").is_file()
+
+
 def main() -> int:
+    if _is_docker_container():
+        run(
+            [sys.executable, str(PROJECT_ROOT / "pull.py")],
+            cwd=PROJECT_ROOT,
+            check=True,
+        )
+
     uv = shutil.which("uv")
     if uv is None:
         bundled_uv = PROJECT_ROOT / "uv"
