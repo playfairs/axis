@@ -15,11 +15,7 @@ def _format_permissions(permissions: discord.Permissions) -> str:
     if permissions.administrator:
         return "Administrator"
 
-    enabled = [
-        name.replace("_", " ").title()
-        for name, value in permissions
-        if value
-    ]
+    enabled = [name.replace("_", " ").title() for name, value in permissions if value]
     return ", ".join(f"`{name}`" for name in enabled) or "None"
 
 
@@ -74,8 +70,7 @@ class PermissionsView(discord.ui.LayoutView):
                 (
                     discord.ui.Separator(),
                     discord.ui.TextDisplay(
-                        f"**Effective in {channel.mention}:** "
-                        f"{channel_grants}"
+                        f"**Effective in {channel.mention}:** {channel_grants}"
                     ),
                 )
             )
@@ -155,7 +150,8 @@ async def _resolve_target(
     matching_members = [
         member
         for member in guild.members
-        if normalized in {
+        if normalized
+        in {
             member.name.casefold(),
             member.display_name.casefold(),
             (member.global_name or "").casefold(),
@@ -171,18 +167,19 @@ async def _resolve_target(
 
 
 def _permission_input_candidates() -> list[tuple[str, list[str]]]:
-    candidates = [
-        (name, [name])
-        for name in discord.Permissions.VALID_FLAGS
-    ]
+    candidates = [(name, [name]) for name in discord.Permissions.VALID_FLAGS]
     for alias, permissions in PERMISSIONS.ALIASES.items():
-        permission_names = [permissions] if isinstance(permissions, str) else permissions
+        permission_names = (
+            [permissions] if isinstance(permissions, str) else permissions
+        )
         candidates.append((alias, list(permission_names)))
 
     spellings: dict[str, list[str]] = {}
     for name, permission_names in candidates:
         for spelling in {name.casefold(), name.casefold().replace("_", " ")}:
-            spellings[spelling] = [permission.casefold() for permission in permission_names]
+            spellings[spelling] = [
+                permission.casefold() for permission in permission_names
+            ]
     return sorted(spellings.items(), key=lambda item: len(item[0]), reverse=True)
 
 
@@ -199,8 +196,7 @@ def _split_target_and_permission(value: str) -> tuple[str, list[str]] | None:
 
 def _permission_labels(permissions: list[str]) -> str:
     return ", ".join(
-        f"`{permission.replace('_', ' ').title()}`"
-        for permission in permissions
+        f"`{permission.replace('_', ' ').title()}`" for permission in permissions
     )
 
 

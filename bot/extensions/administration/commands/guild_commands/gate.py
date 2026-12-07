@@ -147,11 +147,7 @@ async def _send_channel_template(
     if not template:
         return
     channel_id = settings["channel_id"]
-    channel = (
-        member.guild.get_channel(channel_id)
-        if channel_id is not None
-        else None
-    )
+    channel = member.guild.get_channel(channel_id) if channel_id is not None else None
     if not isinstance(channel, discord.TextChannel):
         logger.warning(
             "Gate %s channel is missing in guild %s.",
@@ -190,11 +186,7 @@ async def on_member_join(bot: commands.Bot, member: discord.Member) -> None:
     if not template:
         return
     channel_id = settings["channel_id"]
-    channel = (
-        member.guild.get_channel(channel_id)
-        if channel_id is not None
-        else None
-    )
+    channel = member.guild.get_channel(channel_id) if channel_id is not None else None
     try:
         await member.send(
             _render_message(template, bot, member, channel),
@@ -425,9 +417,7 @@ class GateConfigView(discord.ui.View):
         self.interaction = ctx.interaction
         channel_id = settings["channel_id"] if settings is not None else None
         selected_channel = (
-            self.guild.get_channel(channel_id)
-            if channel_id is not None
-            else None
+            self.guild.get_channel(channel_id) if channel_id is not None else None
         )
         self.channel = (
             selected_channel
@@ -673,11 +663,7 @@ async def gate_channel(
             return
         settings = await _load_settings(ctx.bot, ctx.guild.id)
         channel_id = settings["channel_id"] if settings is not None else None
-        current = (
-            ctx.guild.get_channel(channel_id)
-            if channel_id is not None
-            else None
-        )
+        current = ctx.guild.get_channel(channel_id) if channel_id is not None else None
         await ctx.send(
             f"Current gate channel: {current.mention if current else 'Not set'}.",
             allowed_mentions=discord.AllowedMentions.none(),
@@ -692,9 +678,7 @@ async def gate_channel(
         return
     permissions = channel.permissions_for(bot_member)
     if not permissions.view_channel or not permissions.send_messages:
-        await ctx.send(
-            "I need permission to view and send messages in that channel."
-        )
+        await ctx.send("I need permission to view and send messages in that channel.")
         return
     await _set_setting(ctx.bot, ctx.guild.id, "channel_id", channel.id)
     enabled = await _enable_if_ready(ctx.bot, ctx.guild.id)
@@ -902,14 +886,11 @@ async def gate_enable(ctx: commands.Context) -> None:
         await ctx.send("This command can only be used in a server.")
         return
     settings = await _load_settings(ctx.bot, ctx.guild.id)
-    if (
-        settings is None
-        or not any(
-            (
-                settings["welcome_message"],
-                settings["goodbye_message"],
-                settings["dm_message"],
-            )
+    if settings is None or not any(
+        (
+            settings["welcome_message"],
+            settings["goodbye_message"],
+            settings["dm_message"],
         )
     ):
         await ctx.send(
@@ -934,6 +915,4 @@ async def gate_disable(ctx: commands.Context) -> None:
         await ctx.send("This command can only be used in a server.")
         return
     await _set_setting(ctx.bot, ctx.guild.id, "enabled", False)
-    await ctx.send(
-        "Gate messages are now disabled."
-    )
+    await ctx.send("Gate messages are now disabled.")

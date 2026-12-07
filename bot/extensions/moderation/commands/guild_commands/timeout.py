@@ -105,8 +105,7 @@ def _parse_duration_and_reason(
     if match is None:
         if value[0].isdigit():
             raise ValueError(
-                "Use a duration such as `10m`, `1h30m`, `1y`, or "
-                "`1 hour 30 minutes`."
+                "Use a duration such as `10m`, `1h30m`, `1y`, or `1 hour 30 minutes`."
             )
         return timedelta(minutes=5), value
 

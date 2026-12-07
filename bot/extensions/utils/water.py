@@ -74,8 +74,7 @@ async def send_water_reminder(
             return False
         except discord.HTTPException as error:
             logger.warning(
-                "Could not fetch water reminder channel %s in guild %s "
-                "(HTTP %s).",
+                "Could not fetch water reminder channel %s in guild %s (HTTP %s).",
                 channel_id,
                 guild_id,
                 error.status,
@@ -112,8 +111,7 @@ async def send_water_reminder(
         )
     except discord.HTTPException as error:
         logger.warning(
-            "Could not send water reminder in channel %s in guild %s "
-            "(HTTP %s).",
+            "Could not send water reminder in channel %s in guild %s (HTTP %s).",
             channel_id,
             guild_id,
             error.status,

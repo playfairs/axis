@@ -276,9 +276,7 @@ class WaterConfigView(discord.ui.LayoutView):
             if self.channel_id is not None
             else None
         )
-        if self.channel_id is not None and not isinstance(
-            channel, discord.TextChannel
-        ):
+        if self.channel_id is not None and not isinstance(channel, discord.TextChannel):
             await interaction.response.send_message(
                 "The selected reminder channel is no longer available.",
                 ephemeral=True,
@@ -361,8 +359,7 @@ class WaterConfigView(discord.ui.LayoutView):
                 ping_member_ids=self.member_ids,
             )
             response = (
-                "Water reminders are now enabled, and the first reminder was "
-                "sent."
+                "Water reminders are now enabled, and the first reminder was sent."
                 if sent
                 else "Water reminders are now enabled, but I couldn't send the "
                 "first reminder. I'll retry automatically."
@@ -393,9 +390,7 @@ class WaterConfigView(discord.ui.LayoutView):
             if self.channel_id is not None
             else None
         )
-        if self.channel_id is not None and not isinstance(
-            channel, discord.TextChannel
-        ):
+        if self.channel_id is not None and not isinstance(channel, discord.TextChannel):
             await interaction.response.send_message(
                 "The selected reminder channel is no longer available.",
                 ephemeral=True,
@@ -487,8 +482,7 @@ class WaterConfigView(discord.ui.LayoutView):
             )
             self.originally_enabled = True
             result = (
-                "Water reminder configuration applied and the first reminder "
-                "was sent."
+                "Water reminder configuration applied and the first reminder was sent."
                 if sent
                 else "Water reminders are enabled, but I couldn't send the "
                 "first reminder. I'll retry automatically."

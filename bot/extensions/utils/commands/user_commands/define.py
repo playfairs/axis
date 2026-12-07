@@ -19,7 +19,9 @@ class DefinitionControls(discord.ui.ActionRow):
     ) -> None:
         view = self.view
         if not isinstance(view, DefinitionView):
-            raise RuntimeError("Definition controls are not attached to DefinitionView.")
+            raise RuntimeError(
+                "Definition controls are not attached to DefinitionView."
+            )
         view.page = max(0, min(page, len(view.definitions) - 1))
         view._update_page()
         await interaction.response.edit_message(
@@ -35,7 +37,9 @@ class DefinitionControls(discord.ui.ActionRow):
     ) -> None:
         view = self.view
         if not isinstance(view, DefinitionView):
-            raise RuntimeError("Definition controls are not attached to DefinitionView.")
+            raise RuntimeError(
+                "Definition controls are not attached to DefinitionView."
+            )
         await self._go_to_page(interaction, view.page - 1)
 
     @discord.ui.button(label="1/1", style=discord.ButtonStyle.secondary, disabled=True)
@@ -54,7 +58,9 @@ class DefinitionControls(discord.ui.ActionRow):
     ) -> None:
         view = self.view
         if not isinstance(view, DefinitionView):
-            raise RuntimeError("Definition controls are not attached to DefinitionView.")
+            raise RuntimeError(
+                "Definition controls are not attached to DefinitionView."
+            )
         await self._go_to_page(interaction, view.page + 1)
 
 
@@ -82,18 +88,14 @@ class DefinitionView(discord.ui.LayoutView):
     def _update_page(self) -> None:
         definition = self.definitions[self.page]
         heading = (
-            f"*{definition.part_of_speech}* — "
-            if definition.part_of_speech
-            else ""
+            f"*{definition.part_of_speech}* — " if definition.part_of_speech else ""
         )
         text = definition.text
         if len(text) > 1100:
             text = f"{text[:1099].rstrip()}…"
         self.heading.content = f"## {self.term}"
         self.details.content = f"{heading}{text}"
-        self.controls.page_count.label = (
-            f"{self.page + 1}/{len(self.definitions)}"
-        )
+        self.controls.page_count.label = f"{self.page + 1}/{len(self.definitions)}"
         self.controls.previous.disabled = self.page == 0
         self.controls.next.disabled = self.page == len(self.definitions) - 1
 
@@ -133,10 +135,10 @@ async def define(ctx: commands.Context, *, term: str) -> None:
 
     if not definitions:
         if suggestions:
-            suggestion_text = ", ".join(
-                f"`{suggestion}`" for suggestion in suggestions
+            suggestion_text = ", ".join(f"`{suggestion}`" for suggestion in suggestions)
+            response = (
+                f"No definition found for **{term}**. Did you mean {suggestion_text}?"
             )
-            response = f"No definition found for **{term}**. Did you mean {suggestion_text}?"
         else:
             response = f"No definition found for **{term}**."
         await ctx.send(response, allowed_mentions=discord.AllowedMentions.none())

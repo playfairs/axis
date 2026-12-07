@@ -133,8 +133,7 @@ def _role_permission_details(
         )
     if removed:
         details.append(
-            "**Permissions removed:** "
-            + ", ".join(f"`{name}`" for name in removed)
+            "**Permissions removed:** " + ", ".join(f"`{name}`" for name in removed)
         )
     return details
 
@@ -192,10 +191,7 @@ async def _find_audit_entry(
     now = discord.utils.utcnow()
     try:
         async for entry in guild.audit_logs(limit=8, action=action):
-            if (
-                target_id is not None
-                and getattr(entry.target, "id", None) != target_id
-            ):
+            if target_id is not None and getattr(entry.target, "id", None) != target_id:
                 continue
             age = (now - entry.created_at).total_seconds()
             if not -3 <= age <= 10:
@@ -240,10 +236,7 @@ async def _find_bulk_delete_audit_entry(
     try:
         async for entry in guild.audit_logs(limit=8, action=action):
             age = (now - entry.created_at).total_seconds()
-            if (
-                -3 <= age <= 10
-                and getattr(entry.extra, "count", None) == count
-            ):
+            if -3 <= age <= 10 and getattr(entry.extra, "count", None) == count:
                 matches.append(entry)
     except discord.Forbidden:
         logger.debug("Cannot read audit log for guild %s.", guild.id)
@@ -466,8 +459,12 @@ async def on_member_update(
 
     before_roles = {role.id: role for role in before.roles}
     after_roles = {role.id: role for role in after.roles}
-    added = [role for role_id, role in after_roles.items() if role_id not in before_roles]
-    removed = [role for role_id, role in before_roles.items() if role_id not in after_roles]
+    added = [
+        role for role_id, role in after_roles.items() if role_id not in before_roles
+    ]
+    removed = [
+        role for role_id, role in before_roles.items() if role_id not in after_roles
+    ]
     if added or removed:
         entry = await _find_audit_entry(
             bot,
@@ -479,7 +476,9 @@ async def on_member_update(
         )
         details = []
         if added:
-            details.append("**Added:** " + ", ".join(_entity_label(role) for role in added))
+            details.append(
+                "**Added:** " + ", ".join(_entity_label(role) for role in added)
+            )
         if removed:
             details.append(
                 "**Removed:** " + ", ".join(_entity_label(role) for role in removed)
@@ -626,7 +625,9 @@ async def on_raw_message_delete(
         category="messages",
         event="message.delete",
         action="Message deleted",
-        target=_entity_label(cached.author) if cached else f"Unknown (`{payload.message_id}`)",
+        target=_entity_label(cached.author)
+        if cached
+        else f"Unknown (`{payload.message_id}`)",
         details=details,
         severity="minor",
         executor=entry.user if entry else cached.author if cached else None,
@@ -689,8 +690,7 @@ async def on_guild_channel_pins_update(
         action="Channel message pins updated",
         target=_entity_label(channel),
         details=[
-            "**Latest pin timestamp:** "
-            f"{_display(last_pin)}",
+            f"**Latest pin timestamp:** {_display(last_pin)}",
             "Discord does not distinguish a pin from an unpin in this event.",
         ],
         severity="minor",
@@ -1044,9 +1044,7 @@ async def on_guild_role_update(
             ("icon", "Icon"),
         ),
     )
-    changes.extend(
-        _role_permission_details(before.permissions, after.permissions)
-    )
+    changes.extend(_role_permission_details(before.permissions, after.permissions))
     if not changes:
         return
     entry = await _find_audit_entry(
@@ -1178,8 +1176,7 @@ async def on_guild_channel_update(
                     f"`allow {new_pair[0].value}/deny {new_pair[1].value}`"
                 )
         changes.append(
-            "**Permission overwrites:**\n"
-            + "\n".join(overwrite_changes[:15])
+            "**Permission overwrites:**\n" + "\n".join(overwrite_changes[:15])
         )
     if not changes:
         return
@@ -1378,7 +1375,9 @@ async def on_guild_emojis_update(
     if added:
         details.append("**Added:** " + ", ".join(_display(emoji) for emoji in added))
     if removed:
-        details.append("**Removed:** " + ", ".join(_display(emoji) for emoji in removed))
+        details.append(
+            "**Removed:** " + ", ".join(_display(emoji) for emoji in removed)
+        )
     if changed:
         details.append("**Renamed:** " + ", ".join(changed))
     if details:
@@ -1411,9 +1410,13 @@ async def on_guild_stickers_update(
     ]
     details = []
     if added:
-        details.append("**Added:** " + ", ".join(_display(sticker) for sticker in added))
+        details.append(
+            "**Added:** " + ", ".join(_display(sticker) for sticker in added)
+        )
     if removed:
-        details.append("**Removed:** " + ", ".join(_display(sticker) for sticker in removed))
+        details.append(
+            "**Removed:** " + ", ".join(_display(sticker) for sticker in removed)
+        )
     if changed:
         details.append("**Renamed:** " + ", ".join(changed))
     if details:

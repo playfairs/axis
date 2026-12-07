@@ -25,9 +25,7 @@ async def ban(
         return
 
     member = (
-        target
-        if isinstance(target, discord.Member)
-        else guild.get_member(target.id)
+        target if isinstance(target, discord.Member) else guild.get_member(target.id)
     )
     if member is None:
         try:

@@ -105,9 +105,7 @@ def _resolve_field(field_name: str, values: Mapping[str, Any]) -> str:
     parts = field_name.split(".")
     current = values.get(parts[0])
     if current is None:
-        raise MessageTemplateError(
-            f"No value is available for {{{field_name}}}."
-        )
+        raise MessageTemplateError(f"No value is available for {{{field_name}}}.")
 
     if parts[0] in {"guild", "server"} and parts[1:] == ["members"]:
         member_count = getattr(current, "member_count", None)
@@ -135,9 +133,7 @@ def _resolve_field(field_name: str, values: Mapping[str, Any]) -> str:
                 f"Unknown or unavailable template value {{{field_name}}}."
             )
         if callable(current):
-            raise MessageTemplateError(
-                f"Methods aren't available in {{{field_name}}}."
-            )
+            raise MessageTemplateError(f"Methods aren't available in {{{field_name}}}.")
 
     if isinstance(current, (str, int, float, bool)):
         return str(current)

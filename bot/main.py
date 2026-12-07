@@ -25,6 +25,7 @@ from bot.logging.setup import Logger
 
 logger = logging.getLogger(__name__)
 
+
 async def start_axis() -> None:
     environment = EnvironmentConfig.load()
     bot = Axis(BotConfig(), environment.database_url)

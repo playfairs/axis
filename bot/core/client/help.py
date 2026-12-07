@@ -51,9 +51,7 @@ async def help_command(
     *,
     command_name: str | None = None,
 ) -> None:
-    is_bot_owner = (
-        ctx.bot.owner_ids is not None and ctx.author.id in ctx.bot.owner_ids
-    )
+    is_bot_owner = ctx.bot.owner_ids is not None and ctx.author.id in ctx.bot.owner_ids
     command = (
         _resolve_command(ctx.bot, command_name) if command_name is not None else None
     )

@@ -107,5 +107,7 @@ def moderation_target_error(
         return "You can't take action on someone with the same or a higher role."
 
     if target.top_role >= bot_member.top_role:
-        return "I can't take action on someone with the same or a higher top role than me."
+        return (
+            "I can't take action on someone with the same or a higher top role than me."
+        )
     return None

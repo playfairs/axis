@@ -96,8 +96,7 @@ async def _apply_verification_config(
         or not actor.guild_permissions.manage_channels
     ):
         return (
-            "You need Manage Roles and Manage Channels to apply verification "
-            "settings."
+            "You need Manage Roles and Manage Channels to apply verification settings."
         )
     if actor.id != guild.owner_id and any(
         role >= actor.top_role
@@ -124,13 +123,9 @@ async def _apply_verification_config(
     ):
         return "Move my highest role above the verification roles, then try again."
     channel_permissions = channel.permissions_for(bot_member)
-    if (
-        not channel_permissions.view_channel
-        or not channel_permissions.send_messages
-    ):
+    if not channel_permissions.view_channel or not channel_permissions.send_messages:
         return (
-            "I need permission to view and send messages in the verification "
-            "channel."
+            "I need permission to view and send messages in the verification channel."
         )
 
     snapshots: list[
@@ -305,9 +300,7 @@ class VerificationView(discord.ui.LayoutView):
         unverified_role = guild.get_role(settings["unverified_role_id"])
         verified_role_id = settings["verified_role_id"]
         verified_role = (
-            guild.get_role(verified_role_id)
-            if verified_role_id is not None
-            else None
+            guild.get_role(verified_role_id) if verified_role_id is not None else None
         )
         if unverified_role is None or (
             verified_role_id is not None and verified_role is None
@@ -343,8 +336,7 @@ class VerificationView(discord.ui.LayoutView):
                 guild.id,
             )
             await interaction.followup.send(
-                "I couldn't update your roles. Please contact a server "
-                "administrator.",
+                "I couldn't update your roles. Please contact a server administrator.",
                 ephemeral=True,
             )
             return
@@ -454,9 +446,7 @@ class VerificationConfigView(discord.ui.View):
         embed.add_field(
             name="Verified role",
             value=(
-                self.verified_role.mention
-                if self.verified_role is not None
-                else "None"
+                self.verified_role.mention if self.verified_role is not None else "None"
             ),
         )
         return embed
@@ -577,8 +567,7 @@ async def verify(ctx: commands.Context) -> None:
 @app_commands.describe(
     channel="The text channel where members will verify (defaults to #verify).",
     unverified_role=(
-        "The role new members receive until they verify "
-        "(defaults to @unverified)."
+        "The role new members receive until they verify (defaults to @unverified)."
     ),
     verified_role="Optional role to give members after they verify.",
 )
@@ -604,9 +593,7 @@ async def verify_setup(
             else None
         )
         unverified_role = (
-            guild.get_role(previous_role_id)
-            if previous_role_id is not None
-            else None
+            guild.get_role(previous_role_id) if previous_role_id is not None else None
         )
         if unverified_role is None:
             unverified_role = discord.utils.get(
@@ -670,9 +657,7 @@ async def verify_setup(
         if verified_role is not None:
             selected_roles.append(verified_role)
         if any(role >= actor.top_role for role in selected_roles):
-            await ctx.send(
-                "You can only configure roles below your highest role."
-            )
+            await ctx.send("You can only configure roles below your highest role.")
             if created_role:
                 await unverified_role.delete(
                     reason="Cleaning up an unauthorized verification setup"
@@ -710,9 +695,7 @@ async def verify_setup(
     created_channel = False
     if channel is None:
         previous_channel_id = (
-            previous_settings["channel_id"]
-            if previous_settings is not None
-            else None
+            previous_settings["channel_id"] if previous_settings is not None else None
         )
         saved_channel = (
             guild.get_channel(previous_channel_id)
@@ -761,18 +744,12 @@ async def verify_setup(
             return
 
     channel_permissions = channel.permissions_for(bot_member)
-    if (
-        not channel_permissions.view_channel
-        or not channel_permissions.send_messages
-    ):
+    if not channel_permissions.view_channel or not channel_permissions.send_messages:
         await ctx.send(
-            "I need permission to view and send messages in the verification "
-            "channel."
+            "I need permission to view and send messages in the verification channel."
         )
         if created_channel:
-            await channel.delete(
-                reason="Cleaning up an incomplete verification setup"
-            )
+            await channel.delete(reason="Cleaning up an incomplete verification setup")
         if created_role:
             await unverified_role.delete(
                 reason="Cleaning up an incomplete verification setup"
@@ -865,9 +842,7 @@ async def verify_setup(
         )
         if created_channel:
             try:
-                await channel.delete(
-                    reason="Cleaning up a failed verification setup"
-                )
+                await channel.delete(reason="Cleaning up a failed verification setup")
             except discord.HTTPException:
                 logger.exception(
                     "Could not remove the verification channel after setup failed."
@@ -911,18 +886,14 @@ async def verify_config(ctx: commands.Context) -> None:
 
     settings = await _load_settings(ctx.bot, guild.id)
     if settings is None:
-        await ctx.send(
-            "Verification isn't configured yet. Run `verify setup` first."
-        )
+        await ctx.send("Verification isn't configured yet. Run `verify setup` first.")
         return
 
     channel = guild.get_channel(settings["channel_id"])
     unverified_role = guild.get_role(settings["unverified_role_id"])
     verified_role_id = settings["verified_role_id"]
     verified_role = (
-        guild.get_role(verified_role_id)
-        if verified_role_id is not None
-        else None
+        guild.get_role(verified_role_id) if verified_role_id is not None else None
     )
     if not isinstance(channel, discord.TextChannel) or unverified_role is None:
         logger.error(

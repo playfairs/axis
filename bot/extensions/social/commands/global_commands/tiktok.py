@@ -134,9 +134,7 @@ def _video_view(
 ) -> discord.ui.LayoutView:
     title = data.get("title")
     description = (
-        title[:3500]
-        if isinstance(title, str) and title
-        else "No description provided."
+        title[:3500] if isinstance(title, str) and title else "No description provided."
     )
     username = data.get("username")
     creator_link = (
@@ -404,10 +402,7 @@ async def on_message(bot: commands.Bot, message: discord.Message) -> None:
 
     context = await bot.get_context(message)
     context.view.skip_ws()
-    if (
-        context.command is tiktok
-        and context.view.get_word().casefold() == "repost"
-    ):
+    if context.command is tiktok and context.view.get_word().casefold() == "repost":
         return
 
     pool = _database_pool(bot)

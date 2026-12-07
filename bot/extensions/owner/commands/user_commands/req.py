@@ -100,8 +100,7 @@ class RequestResultView(discord.ui.LayoutView):
             response_details += f"\n**Error**\n{error[:1000]}"
         elif response_body:
             response_details += (
-                "\n"
-                f"{_body_preview(response_body, response_content_type)}"
+                f"\n{_body_preview(response_body, response_content_type)}"
             )
 
         self.add_item(

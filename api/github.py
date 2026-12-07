@@ -125,7 +125,9 @@ async def _add_contributions_last_year(
         ValueError,
         UnicodeError,
     ) as error:
-        logger.warning(f"Could not fetch GitHub contributions for {username} ({type(error).__name__}); omitting count.")
+        logger.warning(
+            f"Could not fetch GitHub contributions for {username} ({type(error).__name__}); omitting count."
+        )
         return
     profile["contributions_last_year"] = contribution_count
 

@@ -549,9 +549,7 @@ async def nuke(
             discord.ForumChannel,
         ),
     ):
-        await ctx.send(
-            "This channel type can't be recreated with the nuke command."
-        )
+        await ctx.send("This channel type can't be recreated with the nuke command.")
         return
 
     view = NukeConfirmationView(ctx, target)
@@ -600,9 +598,7 @@ async def cooldown(
         await ctx.send("That channel isn't in this server.")
         return
     if not isinstance(target, (discord.TextChannel, discord.ForumChannel)):
-        await ctx.send(
-            "Cooldowns can only be set on text and forum channels."
-        )
+        await ctx.send("Cooldowns can only be set on text and forum channels.")
         return
 
     try:
@@ -626,6 +622,4 @@ async def cooldown(
     if seconds == 0:
         await ctx.send(f"Disabled the cooldown in {target.mention}.")
     else:
-        await ctx.send(
-            f"Set the cooldown in {target.mention} to {seconds} second(s)."
-        )
+        await ctx.send(f"Set the cooldown in {target.mention} to {seconds} second(s).")
