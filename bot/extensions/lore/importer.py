@@ -697,6 +697,13 @@ def _record_is_encodable(record: tuple[object, ...], codec: str | None) -> bool:
     return True
 
 
+def make_text_representable(text: str, server_encoding: str) -> str:
+    codec = _postgres_encoding_codec(server_encoding)
+    if codec is None:
+        return text
+    return text.encode(codec, errors="replace").decode(codec)
+
+
 def _filter_records_for_encoding(
     plan: LoreImportPlan,
     server_encoding: str,

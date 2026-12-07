@@ -4,8 +4,9 @@ from datetime import UTC, datetime
 
 from bot.extensions.lore.importer import (
     LoreBackupError,
-    build_lore_import_plan,
     _filter_records_for_encoding,
+    build_lore_import_plan,
+    make_text_representable,
 )
 
 
@@ -122,6 +123,16 @@ class LoreImportPlanTests(unittest.TestCase):
         )
         self.assertEqual(len(utf8_records), 5)
         self.assertEqual(utf8_untranslatable, 0)
+
+    def test_text_is_replaced_only_when_unrepresentable_in_server_encoding(self) -> None:
+        self.assertEqual(
+            make_text_representable("café 😭", "LATIN1"),
+            "café ?",
+        )
+        self.assertEqual(
+            make_text_representable("café 😭", "UTF8"),
+            "café 😭",
+        )
 
     def test_incomplete_transaction_is_rejected(self) -> None:
         with self.assertRaises(LoreBackupError):

@@ -82,8 +82,8 @@ async def add_lore(
         await ctx.send("This message has no text to add to lore.")
         return
 
-    saved = await save_lore(pool, referenced_message, referenced_message.content)
-    if saved is None:
+    result = await save_lore(pool, referenced_message, referenced_message.content)
+    if result.saved is None:
         await ctx.send(
             view=OptInPromptView(
                 target.id,
@@ -93,11 +93,17 @@ async def add_lore(
             allowed_mentions=discord.AllowedMentions.none(),
         )
         return
-    if not saved:
+    if not result.saved:
         await ctx.send("Lore has already been added for this message.")
         return
+    response = f"Added lore for {target.mention}."
+    if result.replaced_unrepresentable_characters:
+        response += (
+            "\nSome characters cannot be stored in this database's text "
+            "encoding and were replaced with `?`."
+        )
     await ctx.send(
-        f"Added lore for {target.mention}.",
+        response,
         allowed_mentions=discord.AllowedMentions.none(),
     )
 
@@ -163,8 +169,8 @@ async def add_lore_from_message(
             ephemeral=True,
         )
         return
-    saved = await save_lore(pool, message, content)
-    if saved is None:
+    result = await save_lore(pool, message, content)
+    if result.saved is None:
         await interaction.response.send_message(
             view=OptInPromptView(
                 author.id,
@@ -174,14 +180,20 @@ async def add_lore_from_message(
             allowed_mentions=discord.AllowedMentions.none(),
         )
         return
-    if not saved:
+    if not result.saved:
         await interaction.response.send_message(
             "Lore has already been added for this message.",
             ephemeral=True,
         )
         return
+    response = f"Added lore for {author.mention}."
+    if result.replaced_unrepresentable_characters:
+        response += (
+            "\nSome characters cannot be stored in this database's text "
+            "encoding and were replaced with `?`."
+        )
     await interaction.response.send_message(
-        f"Added lore for {author.mention}.",
+        response,
         ephemeral=True,
         allowed_mentions=discord.AllowedMentions.none(),
     )
