@@ -88,3 +88,9 @@ Module: `bot.extensions.owner.commands.*`
                 “bro what am i a dumbass?” And the bot would reply with “yes, you’re noury/a dumbass”
 
 thank you noury for the description
+
+## Fun
+
+### Lore
+
+Module: `bot.extensions.lore.commands.*`
