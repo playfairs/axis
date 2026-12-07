@@ -104,11 +104,8 @@ async def color(ctx: commands.Context, hexcode: str | None = None) -> None:
     container.add_item(
         discord.ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small)
     )
-    container.add_item(
-        discord.ui.MediaGallery(discord.MediaGalleryItem(media=url))
-    )
+    container.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(media=url)))
 
     view = discord.ui.LayoutView()
     view.add_item(container)
     await ctx.send(view=view, allowed_mentions=discord.AllowedMentions.none())
-

@@ -124,11 +124,7 @@ class RuleSpec:
 def _csv_values(value: str | None) -> list[str]:
     if value is None:
         return []
-    values = [
-        item.strip()
-        for item in re.split(r"[,;\n]", value)
-        if item.strip()
-    ]
+    values = [item.strip() for item in re.split(r"[,;\n]", value) if item.strip()]
     return list(dict.fromkeys(values))
 
 
@@ -137,9 +133,7 @@ def _regex_values(value: str | None) -> list[str]:
         return []
     return list(
         dict.fromkeys(
-            item.strip()
-            for item in re.split(r"[;\n]", value)
-            if item.strip()
+            item.strip() for item in re.split(r"[;\n]", value) if item.strip()
         )
     )
 
@@ -157,7 +151,11 @@ def _validate_filters(
         raise ValueError(
             f"A rule can contain at most {MAX_REGEX_PATTERNS} regex patterns."
         )
-    allow_limit = 1000 if trigger_type is discord.AutoModRuleTriggerType.keyword_preset else MAX_ALLOW_LIST
+    allow_limit = (
+        1000
+        if trigger_type is discord.AutoModRuleTriggerType.keyword_preset
+        else MAX_ALLOW_LIST
+    )
     if len(allow_list) > allow_limit:
         raise ValueError(f"This rule type allows at most {allow_limit} exceptions.")
     if any(len(value) > MAX_KEYWORD_LENGTH for value in (*keywords, *allow_list)):
@@ -215,7 +213,9 @@ def _build_trigger(
             raise ValueError(
                 "Keyword preset rules use `presets`, not keywords or regex."
             )
-        invalid = [value for value in preset_values if value.casefold() not in PRESET_FLAGS]
+        invalid = [
+            value for value in preset_values if value.casefold() not in PRESET_FLAGS
+        ]
         if invalid:
             raise ValueError(
                 "Unknown presets: "
@@ -312,7 +312,9 @@ def _build_actions(
                     "Discord only supports AutoMod timeouts for keyword and "
                     "mention_spam rules."
                 )
-            duration = _parse_timeout(part[len("timeout=") :] if "=" in part else part[len("timeout:") :])
+            duration = _parse_timeout(
+                part[len("timeout=") :] if "=" in part else part[len("timeout:") :]
+            )
             bot_member = guild.me
             if not actor.guild_permissions.moderate_members:
                 raise ValueError("You need Moderate Members to configure timeouts.")
@@ -339,8 +341,7 @@ def _build_actions(
     ):
         raise ValueError("An alert channel is only used with the `alert` action.")
     if custom_message is not None and not any(
-        action.type is discord.AutoModRuleActionType.block_message
-        for action in actions
+        action.type is discord.AutoModRuleActionType.block_message for action in actions
     ):
         raise ValueError("Custom messages require the `block` action.")
     if custom_message is not None and len(custom_message) > 150:
@@ -377,7 +378,9 @@ def _parse_entities(
         result.append(entity)
     limit = MAX_EXEMPT_ROLES if roles else MAX_EXEMPT_CHANNELS
     if len(result) > limit:
-        raise ValueError(f"You can exempt at most {limit} {'roles' if roles else 'channels'}.")
+        raise ValueError(
+            f"You can exempt at most {limit} {'roles' if roles else 'channels'}."
+        )
     return result
 
 
@@ -594,9 +597,7 @@ def _rule_embed(rule: discord.AutoModRule) -> discord.Embed:
         embed.add_field(
             name="Keyword presets",
             value=", ".join(
-                name
-                for name in PRESET_FLAGS
-                if getattr(trigger.presets, name)
+                name for name in PRESET_FLAGS if getattr(trigger.presets, name)
             )
             or "None",
             inline=False,
@@ -763,9 +764,7 @@ def _make_text_pages(title: str, values: Sequence[str]) -> list[discord.Embed]:
             color=discord.Color.blurple(),
         )
         total_pages = max(1, (len(values) + PAGE_SIZE - 1) // PAGE_SIZE)
-        embed.set_footer(
-            text=f"Page {page_index // PAGE_SIZE + 1}/{total_pages}"
-        )
+        embed.set_footer(text=f"Page {page_index // PAGE_SIZE + 1}/{total_pages}")
         pages.append(embed)
     return pages
 
@@ -883,7 +882,9 @@ def _normalise_scp_text(
     return normalized if case_sensitive else normalized.casefold()
 
 
-def _exception_matches(text: str, exceptions: Sequence[str], *, case_sensitive: bool) -> str | None:
+def _exception_matches(
+    text: str, exceptions: Sequence[str], *, case_sensitive: bool
+) -> str | None:
     text_tokens = re.findall(r"\w+", text, flags=re.UNICODE)
     if not case_sensitive:
         text_tokens = [token.casefold() for token in text_tokens]
@@ -967,7 +968,14 @@ def _scp_pattern(
     detect_separators: bool,
 ) -> str:
     substitution_sets = {
-        "balanced": {"a": "a4@", "e": "e3", "i": "i1!", "o": "o0", "s": "s5$", "t": "t7"},
+        "balanced": {
+            "a": "a4@",
+            "e": "e3",
+            "i": "i1!",
+            "o": "o0",
+            "s": "s5$",
+            "t": "t7",
+        },
         "aggressive": {
             "a": "a4@",
             "b": "b8",
@@ -1433,9 +1441,7 @@ class _AutoModSetupView(discord.ui.View):
         }
         action_values = self.action_values or "block"
         alert_channel = (
-            self.alert_channel
-            if "alert" in action_values.casefold()
-            else None
+            self.alert_channel if "alert" in action_values.casefold() else None
         )
         return _build_spec(
             guild=self.guild,
@@ -1591,7 +1597,9 @@ async def _set_rule_enabled(
     if rule is None:
         return
     if rule.enabled == enabled:
-        await _send(ctx, f"Rule `{rule.id}` is already {'enabled' if enabled else 'disabled'}.")
+        await _send(
+            ctx, f"Rule `{rule.id}` is already {'enabled' if enabled else 'disabled'}."
+        )
         return
     try:
         updated = await rule.edit(
@@ -1604,7 +1612,10 @@ async def _set_rule_enabled(
     except discord.HTTPException as error:
         await _report_api_error(ctx, error, "update")
         return
-    await _send(ctx, f"Rule **{updated.name}** (`{updated.id}`) is now {'enabled' if enabled else 'disabled'}.")
+    await _send(
+        ctx,
+        f"Rule **{updated.name}** (`{updated.id}`) is now {'enabled' if enabled else 'disabled'}.",
+    )
 
 
 @automod.command(name="rename", description="Rename a native AutoMod rule.")
@@ -1637,10 +1648,15 @@ async def automod_rename(
     except discord.HTTPException as error:
         await _report_api_error(ctx, error, "rename")
         return
-    await _send(ctx, f"Renamed rule `{updated.id}` to **{discord.utils.escape_markdown(updated.name)}**.")
+    await _send(
+        ctx,
+        f"Renamed rule `{updated.id}` to **{discord.utils.escape_markdown(updated.name)}**.",
+    )
 
 
-@automod.command(name="edit", description="Edit a rule's actions, exemptions, or status.")
+@automod.command(
+    name="edit", description="Edit a rule's actions, exemptions, or status."
+)
 @app_commands.describe(
     actions="Replacement actions: block, alert, timeout=10m, interactions.",
     alert_channel="Required when replacement actions include alert.",
@@ -1663,7 +1679,15 @@ async def automod_edit(
         return
     if all(
         value is None
-        for value in (name, actions, alert_channel, custom_message, exempt_roles, exempt_channels, enabled)
+        for value in (
+            name,
+            actions,
+            alert_channel,
+            custom_message,
+            exempt_roles,
+            exempt_channels,
+            enabled,
+        )
     ):
         await _send_error(ctx, "Provide at least one setting to edit.")
         return
@@ -1710,7 +1734,9 @@ async def automod_edit(
             await _send_error(ctx, str(error))
             return
     elif custom_message is not None:
-        await _send_error(ctx, "Provide replacement `actions` to change the block message.")
+        await _send_error(
+            ctx, "Provide replacement `actions` to change the block message."
+        )
         return
     if exempt_roles is not None:
         try:
@@ -1915,13 +1941,17 @@ async def _edit_rule_filter(
     if add and len(updated) > maximum:
         await _send_error(ctx, f"This rule can contain at most {maximum} {field_name}.")
         return
-    if add and not any(value.casefold() not in {item.casefold() for item in current} for value in values):
+    if add and not any(
+        value.casefold() not in {item.casefold() for item in current}
+        for value in values
+    ):
         await _send(ctx, f"All requested {field_name} entries are already present.")
         return
     if not add and not removed:
         await _send(
             ctx,
-            "None of those entries were found: " + ", ".join(f"`{item}`" for item in unchanged),
+            "None of those entries were found: "
+            + ", ".join(f"`{item}`" for item in unchanged),
         )
         return
     trigger = _clone_trigger(
@@ -1941,7 +1971,9 @@ async def _edit_rule_filter(
         await _report_api_error(ctx, error, "filter update")
         return
     verb = "Added" if add else "Removed"
-    response = f"{verb} {len(updated) - len(current) if add else len(removed)} {field_name}."
+    response = (
+        f"{verb} {len(updated) - len(current) if add else len(removed)} {field_name}."
+    )
     if unchanged:
         response += " Not found/already present: " + ", ".join(
             f"`{item}`" for item in unchanged
@@ -2038,7 +2070,9 @@ async def automod_create_scp(
         await _send_error(ctx, "Provide at least one blocked term.")
         return
     if len(terms) > MAX_KEYWORDS:
-        await _send_error(ctx, f"A rule can contain at most {MAX_KEYWORDS} blocked terms.")
+        await _send_error(
+            ctx, f"A rule can contain at most {MAX_KEYWORDS} blocked terms."
+        )
         return
     if any(len(term) > MAX_KEYWORD_LENGTH or "*" in term for term in terms):
         await _send_error(
@@ -2046,9 +2080,7 @@ async def automod_create_scp(
             "Blocked terms must be 60 characters or fewer and cannot contain `*`.",
         )
         return
-    obfuscation = (
-        mode != "strict" if detect_obfuscation is None else detect_obfuscation
-    )
+    obfuscation = mode != "strict" if detect_obfuscation is None else detect_obfuscation
     separators = (
         mode in {"balanced", "aggressive"}
         if detect_separators is None
@@ -2068,7 +2100,9 @@ async def automod_create_scp(
         return
     try:
         if len(exception_values) > MAX_ALLOW_LIST:
-            raise ValueError(f"A keyword rule allows at most {MAX_ALLOW_LIST} exceptions.")
+            raise ValueError(
+                f"A keyword rule allows at most {MAX_ALLOW_LIST} exceptions."
+            )
         if any(len(value) > MAX_KEYWORD_LENGTH for value in exception_values):
             raise ValueError(
                 f"Exceptions must be {MAX_KEYWORD_LENGTH} characters or fewer."
@@ -2094,11 +2128,7 @@ async def automod_create_scp(
         keyword_values = (
             []
             if case_sensitive
-            else (
-                terms
-                if allow_word_boundaries
-                else [f"*{term}*" for term in terms]
-            )
+            else (terms if allow_word_boundaries else [f"*{term}*" for term in terms])
         )
         name_prefix = (
             f"[SCP:{mode}:{'cs' if case_sensitive else 'ci'}:"
@@ -2166,11 +2196,15 @@ async def _test_scp(ctx: commands.Context, rule_id: str, samples: str) -> None:
         _parse_scp_name(rule.name) is None
         or rule.trigger.type is not discord.AutoModRuleTriggerType.keyword
     ):
-        await _send_error(ctx, "SCP preview requires a rule created by `automod create-scp`.")
+        await _send_error(
+            ctx, "SCP preview requires a rule created by `automod create-scp`."
+        )
         return
     values = [line.strip() for line in samples.splitlines() if line.strip()]
     if not values:
-        await _send_error(ctx, "Provide one phrase or multiple newline-separated samples.")
+        await _send_error(
+            ctx, "Provide one phrase or multiple newline-separated samples."
+        )
         return
     if len(values) > 20:
         await _send_error(ctx, "Test at most 20 samples at a time.")
@@ -2245,7 +2279,9 @@ async def automod_scp_exceptions(ctx: commands.Context) -> None:
     )
 
 
-@automod_scp_exceptions.command(name="add", description="Add exact exception words or phrases.")
+@automod_scp_exceptions.command(
+    name="add", description="Add exact exception words or phrases."
+)
 async def automod_scp_exceptions_add(
     ctx: commands.Context,
     rule_id: str,
@@ -2277,7 +2313,9 @@ async def _edit_scp_exceptions(
         _parse_scp_name(rule.name) is None
         or rule.trigger.type is not discord.AutoModRuleTriggerType.keyword
     ):
-        await _send_error(ctx, "SCP exceptions require a rule created by `automod create-scp`.")
+        await _send_error(
+            ctx, "SCP exceptions require a rule created by `automod create-scp`."
+        )
         return
     values = _csv_values(values_text)
     if not values:
@@ -2304,7 +2342,11 @@ async def _edit_scp_exceptions(
         values,
         add=add,
     )
-    limit = 1000 if rule.trigger.type is discord.AutoModRuleTriggerType.keyword_preset else MAX_ALLOW_LIST
+    limit = (
+        1000
+        if rule.trigger.type is discord.AutoModRuleTriggerType.keyword_preset
+        else MAX_ALLOW_LIST
+    )
     if add and len(updated) > limit:
         await _send_error(ctx, f"This rule allows at most {limit} exception terms.")
         return
@@ -2334,7 +2376,9 @@ async def _edit_scp_exceptions(
     await _send(ctx, response)
 
 
-@automod_scp_exceptions.command(name="list", description="List native AutoMod exceptions.")
+@automod_scp_exceptions.command(
+    name="list", description="List native AutoMod exceptions."
+)
 async def automod_scp_exceptions_list(
     ctx: commands.Context,
     rule_id: str,
@@ -2346,7 +2390,9 @@ async def automod_scp_exceptions_list(
         _parse_scp_name(rule.name) is None
         or rule.trigger.type is not discord.AutoModRuleTriggerType.keyword
     ):
-        await _send_error(ctx, "SCP exceptions require a rule created by `automod create-scp`.")
+        await _send_error(
+            ctx, "SCP exceptions require a rule created by `automod create-scp`."
+        )
         return
     await _show_pages(
         ctx,
@@ -2426,7 +2472,9 @@ async def _execute_scp_actions(
                         allowed_mentions=discord.AllowedMentions.none(),
                     )
                 except discord.HTTPException:
-                    logger.debug("Could not DM member %s about an SCP match.", member.id)
+                    logger.debug(
+                        "Could not DM member %s about an SCP match.", member.id
+                    )
         elif action.type is discord.AutoModRuleActionType.timeout:
             if isinstance(member, discord.Member) and action.duration is not None:
                 try:

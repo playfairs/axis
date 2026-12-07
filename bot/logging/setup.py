@@ -46,6 +46,7 @@ ENABLED_LEVELS = {
     logging.CRITICAL: True,
 }
 
+
 class ColorFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         record = copy.copy(record)

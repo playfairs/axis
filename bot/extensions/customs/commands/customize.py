@@ -67,16 +67,12 @@ def _profile_embed(profile: dict[str, Any]) -> discord.Embed:
     )
     embed.add_field(
         name="Available fonts",
-        value=", ".join(
-            f"{name} ({style_id})" for style_id, name in FONT_STYLES
-        ),
+        value=", ".join(f"{name} ({style_id})" for style_id, name in FONT_STYLES),
         inline=False,
     )
     embed.add_field(
         name="Available effects",
-        value=", ".join(
-            f"{name} ({style_id})" for style_id, name in EFFECT_STYLES
-        ),
+        value=", ".join(f"{name} ({style_id})" for style_id, name in EFFECT_STYLES),
         inline=False,
     )
     embed.set_footer(
@@ -395,9 +391,7 @@ async def customize_displayname_reset(
     }
     changes = reset_fields.get(property.casefold())
     if changes is None:
-        await ctx.send(
-            "Choose `name`, `font`, `effect`, `colors`, `style`, or `all`."
-        )
+        await ctx.send("Choose `name`, `font`, `effect`, `colors`, `style`, or `all`.")
         return
     try:
         await service.apply_customization(ctx.bot, ctx.guild.id, changes)

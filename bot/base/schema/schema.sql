@@ -101,3 +101,64 @@ CREATE TABLE IF NOT EXISTS customs_guilds (
     customizations JSONB NOT NULL DEFAULT '{}'::jsonb,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS lore (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    content TEXT NOT NULL,
+    opted_out BOOLEAN NOT NULL DEFAULT FALSE,
+    message_created_at TIMESTAMPTZ,
+    guild_id BIGINT,
+    channel_id BIGINT,
+    reply_to_message_id BIGINT,
+    reply_to_user_id BIGINT,
+    reply_to_content TEXT,
+    legacy_metadata JSONB NOT NULL DEFAULT '{}'::jsonb
+);
+
+ALTER TABLE lore
+    ADD COLUMN IF NOT EXISTS opted_out BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE lore
+    ADD COLUMN IF NOT EXISTS message_created_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS guild_id BIGINT,
+    ADD COLUMN IF NOT EXISTS channel_id BIGINT,
+    ADD COLUMN IF NOT EXISTS reply_to_message_id BIGINT,
+    ADD COLUMN IF NOT EXISTS reply_to_user_id BIGINT,
+    ADD COLUMN IF NOT EXISTS reply_to_content TEXT,
+    ADD COLUMN IF NOT EXISTS legacy_metadata JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+ALTER TABLE lore
+    ALTER COLUMN message_created_at DROP NOT NULL;
+
+CREATE INDEX IF NOT EXISTS lore_user_id_id_idx
+    ON lore (user_id, id DESC);
+
+CREATE TABLE IF NOT EXISTS lore_opt_out (
+    user_id BIGINT PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS lore_opt_in (
+    user_id BIGINT PRIMARY KEY,
+    opted_in_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO lore_opt_in (user_id)
+SELECT DISTINCT lore.user_id
+FROM lore
+WHERE lore.message_created_at IS NULL
+    AND lore.opted_out IS FALSE
+    AND NOT EXISTS (
+        SELECT 1
+        FROM lore_opt_out AS opted_out
+        WHERE opted_out.user_id = lore.user_id
+    )
+ON CONFLICT (user_id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS lore_guild_settings (
+    guild_id BIGINT PRIMARY KEY,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    exempt_channel_ids BIGINT[] NOT NULL DEFAULT '{}',
+    show_message_ids BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

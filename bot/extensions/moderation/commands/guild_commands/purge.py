@@ -14,6 +14,7 @@ INVITE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+
 async def _defer(ctx: commands.Context) -> None:
     if ctx.interaction is not None and not ctx.interaction.response.is_done():
         await ctx.defer(ephemeral=True)
@@ -70,9 +71,7 @@ async def _purge_messages(
     invocation_included = include_invocation and ctx.interaction is None
     purge_limit = limit + int(invocation_included)
     purge_before = (
-        discord.Object(id=ctx.message.id + 1)
-        if invocation_included
-        else before
+        discord.Object(id=ctx.message.id + 1) if invocation_included else before
     )
     try:
         deleted = await channel.purge(
@@ -103,14 +102,11 @@ async def _purge_messages(
 def _is_gif_url(url: str) -> bool:
     cleaned_url = url.rstrip(".,!?;:)]}")
     host = urlsplit(cleaned_url).hostname
-    return (
-        cleaned_url.casefold().split("?", 1)[0].endswith((".gif", ".gifv"))
-        or (
-            host is not None
-            and any(
-                host.casefold() == domain or host.casefold().endswith(f".{domain}")
-                for domain in ("giphy.com", "tenor.com")
-            )
+    return cleaned_url.casefold().split("?", 1)[0].endswith((".gif", ".gifv")) or (
+        host is not None
+        and any(
+            host.casefold() == domain or host.casefold().endswith(f".{domain}")
+            for domain in ("giphy.com", "tenor.com")
         )
     )
 
@@ -182,7 +178,9 @@ async def purge_count(
 
 
 @purge.command(name="bot", description="Delete recent messages sent by bots.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_bot(
     ctx: commands.Context,
     count: int | None = None,
@@ -195,9 +193,13 @@ async def purge_bot(
     )
 
 
-@purge.command(name="from", aliases=["user"], description="Delete recent messages from a member.")
+@purge.command(
+    name="from", aliases=["user"], description="Delete recent messages from a member."
+)
 @app_commands.describe(user="The member whose messages to delete.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_from(
     ctx: commands.Context,
     user: discord.Member,
@@ -211,20 +213,20 @@ async def purge_from(
     )
 
 
-@purge.command(name="mentions", description="Delete recent messages containing mentions.")
+@purge.command(
+    name="mentions", description="Delete recent messages containing mentions."
+)
 @app_commands.describe(user="Optionally match messages from or mentioning this member.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_mentions(
     ctx: commands.Context,
     user: discord.Member | None = None,
     count: int | None = None,
 ) -> None:
     def contains_mention(message: discord.Message) -> bool:
-        if not (
-            message.mentions
-            or message.role_mentions
-            or message.mention_everyone
-        ):
+        if not (message.mentions or message.role_mentions or message.mention_everyone):
             return False
         if user is None:
             return True
@@ -233,9 +235,7 @@ async def purge_mentions(
         )
 
     if user is None:
-        result = lambda deleted: (
-            f"Purged **{deleted}** messages containing mentions."
-        )
+        result = lambda deleted: f"Purged **{deleted}** messages containing mentions."
     else:
         result = lambda deleted: (
             f"Purged **{deleted}** messages from or mentioning {user}."
@@ -249,7 +249,9 @@ async def purge_mentions(
 
 
 @purge.command(name="self", aliases=["me"], description="Delete your recent messages.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_self(
     ctx: commands.Context,
     count: int | None = None,
@@ -264,7 +266,9 @@ async def purge_self(
 
 @purge.command(name="after", description="Delete recent messages after a message ID.")
 @app_commands.describe(message_id="The ID of the boundary message.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_after(
     ctx: commands.Context,
     message_id: str,
@@ -275,7 +279,9 @@ async def purge_after(
 
 @purge.command(name="before", description="Delete recent messages before a message ID.")
 @app_commands.describe(message_id="The ID of the boundary message.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_before(
     ctx: commands.Context,
     message_id: str,
@@ -361,7 +367,9 @@ async def _purge_matching_content(
 @app_commands.describe(
     content="The text to find in messages (quote it if it contains spaces)."
 )
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_contains(
     ctx: commands.Context,
     content: str,
@@ -382,7 +390,9 @@ async def purge_contains(
 @app_commands.describe(
     content="The text messages must start with (quote it if it contains spaces)."
 )
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_startswith(
     ctx: commands.Context,
     content: str,
@@ -403,7 +413,9 @@ async def purge_startswith(
 @app_commands.describe(
     content="The text messages must end with (quote it if it contains spaces)."
 )
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_endswith(
     ctx: commands.Context,
     content: str,
@@ -420,24 +432,34 @@ async def purge_endswith(
     )
 
 
-@purge.command(name="links", aliases=["url", "urls"],description="Delete messages with non-GIF URLs.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@purge.command(
+    name="links",
+    aliases=["url", "urls"],
+    description="Delete messages with non-GIF URLs.",
+)
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_links(
     ctx: commands.Context,
     count: int | None = None,
 ) -> None:
     await _purge_messages(
         ctx,
-        lambda message: any(
-            not _is_gif_url(url) for url in _message_urls(message)
-        ),
+        lambda message: any(not _is_gif_url(url) for url in _message_urls(message)),
         limit=DEFAULT_PURGE_LIMIT if count is None else count,
         result=lambda deleted: f"Purged **{deleted}** messages containing links.",
     )
 
 
-@purge.command(name="invites", aliases=["servers"], description="Delete messages containing Discord invites.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@purge.command(
+    name="invites",
+    aliases=["servers"],
+    description="Delete messages containing Discord invites.",
+)
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_invites(
     ctx: commands.Context,
     count: int | None = None,
@@ -453,7 +475,9 @@ async def purge_invites(
 
 
 @purge.command(name="gifs", description="Delete messages containing GIFs.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_gifs(
     ctx: commands.Context,
     count: int | None = None,
@@ -467,7 +491,9 @@ async def purge_gifs(
 
 
 @purge.command(name="stickers", description="Delete messages containing stickers.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_stickers(
     ctx: commands.Context,
     count: int | None = None,
@@ -476,14 +502,14 @@ async def purge_stickers(
         ctx,
         lambda message: bool(message.stickers),
         limit=DEFAULT_PURGE_LIMIT if count is None else count,
-        result=lambda deleted: (
-            f"Purged **{deleted}** messages containing stickers."
-        ),
+        result=lambda deleted: f"Purged **{deleted}** messages containing stickers.",
     )
 
 
 @purge.command(name="attachments", description="Delete messages with attachments.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_attachments(
     ctx: commands.Context,
     count: int | None = None,
@@ -492,14 +518,14 @@ async def purge_attachments(
         ctx,
         lambda message: bool(message.attachments),
         limit=DEFAULT_PURGE_LIMIT if count is None else count,
-        result=lambda deleted: (
-            f"Purged **{deleted}** messages containing attachments."
-        ),
+        result=lambda deleted: f"Purged **{deleted}** messages containing attachments.",
     )
 
 
 @purge.command(name="embeds", description="Delete messages containing embeds.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_embeds(
     ctx: commands.Context,
     count: int | None = None,
@@ -513,7 +539,9 @@ async def purge_embeds(
 
 
 @purge.command(name="reactions", description="Remove reactions from recent messages.")
-@app_commands.describe(count="Maximum number of recent messages to check (default: 100).")
+@app_commands.describe(
+    count="Maximum number of recent messages to check (default: 100)."
+)
 async def purge_reactions(
     ctx: commands.Context,
     count: int | None = None,

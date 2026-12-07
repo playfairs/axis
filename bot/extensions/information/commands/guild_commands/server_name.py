@@ -43,6 +43,4 @@ async def server_name(
     old_name = ctx.guild.name
     await ctx.guild.edit(name=name)
 
-    await ctx.send(
-        f"server name changed from **{old_name}** to **{name}**."
-    )
+    await ctx.send(f"server name changed from **{old_name}** to **{name}**.")

@@ -15,9 +15,7 @@ class MissingPermissionsView(discord.ui.LayoutView):
 
 
 def _permission_names(permissions: Sequence[str]) -> str:
-    return ", ".join(
-        permission.replace("_", " ").title() for permission in permissions
-    )
+    return ", ".join(permission.replace("_", " ").title() for permission in permissions)
 
 
 def _is_user_missing_permissions(error: BaseException) -> bool:

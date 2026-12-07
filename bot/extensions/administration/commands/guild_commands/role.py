@@ -352,8 +352,7 @@ async def _confirm_dangerous_fuzzy_give(
     for countdown in (2, 1):
         await asyncio.sleep(1)
         view.timer.content = (
-            f"Confirm and Deny buttons will appear in {countdown} "
-            "second(s)."
+            f"Confirm and Deny buttons will appear in {countdown} second(s)."
         )
         await view.response_message.edit(
             view=view,
@@ -588,7 +587,9 @@ async def role_create(
     if "perms" in options:
         value = options["perms"]
         if not value.isdecimal():
-            await _send_message(ctx, "Permission values must be a non-negative integer.")
+            await _send_message(
+                ctx, "Permission values must be a non-negative integer."
+            )
             return
         permissions_value = int(value)
         if permissions_value > (1 << 53) - 1:

@@ -23,9 +23,7 @@ async def schedule_timeout_renewal(
     next_refresh_at = min(
         end_at,
         now
-        + timedelta(
-            seconds=MAX_TIMEOUT_APPLY_SECONDS - TIMEOUT_REFRESH_MARGIN_SECONDS
-        ),
+        + timedelta(seconds=MAX_TIMEOUT_APPLY_SECONDS - TIMEOUT_REFRESH_MARGIN_SECONDS),
     )
     await connection.execute(
         """
@@ -210,10 +208,7 @@ async def _renew_timeout(
                 timeout_record["end_at"],
                 now
                 + timedelta(
-                    seconds=(
-                        MAX_TIMEOUT_APPLY_SECONDS
-                        - TIMEOUT_REFRESH_MARGIN_SECONDS
-                    )
+                    seconds=(MAX_TIMEOUT_APPLY_SECONDS - TIMEOUT_REFRESH_MARGIN_SECONDS)
                 ),
             )
             await connection.execute(

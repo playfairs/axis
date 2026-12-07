@@ -208,8 +208,7 @@ async def usage_guild(ctx: commands.Context, guild_id: str | None = None) -> Non
             (
                 "Top users",
                 "\n".join(
-                    f"{_user_label(ctx.bot, record['user_id'])} — "
-                    f"{record['uses']:,}"
+                    f"{_user_label(ctx.bot, record['user_id'])} — {record['uses']:,}"
                     for record in top_users
                 ),
             ),
@@ -289,8 +288,7 @@ async def usage_user(
         fields.append(
             (
                 "First command",
-                f"`{first_command['name']}` — "
-                f"{_timestamp(first_command['used_at'])}",
+                f"`{first_command['name']}` — {_timestamp(first_command['used_at'])}",
             ),
         )
     await _send_usage(ctx, f"Usage for {target}", description, fields)
@@ -388,8 +386,7 @@ async def usage_command_stats(
             (
                 "Top users",
                 "\n".join(
-                    f"{_user_label(ctx.bot, record['user_id'])} — "
-                    f"{record['uses']:,}"
+                    f"{_user_label(ctx.bot, record['user_id'])} — {record['uses']:,}"
                     for record in top_users
                 ),
             ),
@@ -399,8 +396,7 @@ async def usage_command_stats(
             (
                 "Top guilds",
                 "\n".join(
-                    f"{_guild_label(ctx.bot, record['guild_id'])} — "
-                    f"{record['uses']:,}"
+                    f"{_guild_label(ctx.bot, record['guild_id'])} — {record['uses']:,}"
                     for record in top_guilds
                 ),
             ),

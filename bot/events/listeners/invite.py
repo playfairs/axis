@@ -4,9 +4,7 @@ from bot.base.imports import DEFAULT_CONTAINER_COLOR, commands, discord
 
 logger = logging.getLogger(__name__)
 
-ANNOUNCEMENT_CHANNEL_IDS = (
-    1560661185727303690,
-)
+ANNOUNCEMENT_CHANNEL_IDS = (1560661185727303690,)
 NOTIFICATION_USER_ID = 1426711359059394662
 
 
@@ -28,9 +26,7 @@ class NewGuildView(discord.ui.LayoutView):
             heading += f"I was added to **{guild.name}**."
 
         member_count = (
-            guild.member_count
-            if guild.member_count is not None
-            else len(guild.members)
+            guild.member_count if guild.member_count is not None else len(guild.members)
         )
         details = (
             f"**Owner:** {owner.mention if owner is not None else f'<@{guild.owner_id}>'}\n"
@@ -92,7 +88,9 @@ async def _create_invite(guild: discord.Guild) -> str | None:
         channels.sort(key=lambda channel: channel.id != guild.system_channel.id)
 
     for channel in channels:
-        permissions = channel.permissions_for(guild.me) if guild.me is not None else None
+        permissions = (
+            channel.permissions_for(guild.me) if guild.me is not None else None
+        )
         if permissions is None or not permissions.create_instant_invite:
             continue
         try:
@@ -162,9 +160,7 @@ async def _send_guild_announcement(
     action: str,
 ) -> None:
     member_count = sum(
-        server.member_count
-        if server.member_count is not None
-        else len(server.members)
+        server.member_count if server.member_count is not None else len(server.members)
         for server in bot.guilds
     )
     announcement = (

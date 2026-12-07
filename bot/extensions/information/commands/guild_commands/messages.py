@@ -48,8 +48,7 @@ async def messages(ctx: commands.Context, target: str | None = None) -> None:
                     else f"<@{row['user_id']}> (not in server)"
                 )
                 entries.append(
-                    f"**{rank}.** {user_label} — "
-                    f"**{row['message_count']:,}** messages"
+                    f"**{rank}.** {user_label} — **{row['message_count']:,}** messages"
                 )
             body = "\n".join(entries)
         await ctx.send(

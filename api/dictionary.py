@@ -84,7 +84,9 @@ async def lookup_urban_dictionary(term: str) -> list[UrbanDefinition]:
     try:
         payload = json.loads(response.body)
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise DictionaryLookupError("Urban Dictionary returned invalid JSON.") from error
+        raise DictionaryLookupError(
+            "Urban Dictionary returned invalid JSON."
+        ) from error
     if not isinstance(payload, dict):
         raise DictionaryLookupError("Urban Dictionary returned an invalid response.")
 
@@ -119,7 +121,8 @@ async def lookup_urban_dictionary(term: str) -> list[UrbanDefinition]:
                 ),
                 thumbs_down=(
                     thumbs_down
-                    if isinstance(thumbs_down, int) and not isinstance(thumbs_down, bool)
+                    if isinstance(thumbs_down, int)
+                    and not isinstance(thumbs_down, bool)
                     else 0
                 ),
             )

@@ -67,9 +67,7 @@ async def setup(bot: commands.Bot) -> None:
             callback = partial(listener, bot)
             bot.add_listener(callback, event_name)
             registered_listeners.append((callback, event_name))
-            logger.info(
-                f"Loaded {event_name} listener from {module.__name__}"
-            )
+            logger.info(f"Loaded {event_name} listener from {module.__name__}")
 
 
 async def teardown(bot: commands.Bot) -> None:

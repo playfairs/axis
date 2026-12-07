@@ -39,8 +39,7 @@ def _command_modules() -> list[ModuleType]:
             package.__path__,
             prefix=f"{package.__name__}.",
         )
-        if not module_info.ispkg
-        and module_info.name not in DISABLED_COMMAND_MODULES
+        if not module_info.ispkg and module_info.name not in DISABLED_COMMAND_MODULES
     )
     return [import_module(module_name) for module_name in module_names]
 
@@ -61,6 +60,7 @@ async def setup(bot: commands.Bot) -> None:
             bot.add_command(command)
             registered_commands.append(command.name)
             logger.info(f"Loaded command {command.name} from {module.__name__}")
+
 
 async def teardown(bot: commands.Bot) -> None:
     for command_name in registered_commands:

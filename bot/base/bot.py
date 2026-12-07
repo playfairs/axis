@@ -35,6 +35,7 @@ from bot.base.imports import (
 )
 from bot.config import DISCORD
 from bot.config.bot import BotConfig
+from bot.core.client.commands import commands_command
 from bot.core.client.help import help_command, where_command
 from bot.core.commands.usage import usage_command
 from bot.events.listeners.invite import (
@@ -80,6 +81,7 @@ class Axis(commands.Bot):
         self._command_responses: dict[int, _CommandResponse] = {}
         self.add_command(help_command)
         self.add_command(where_command)
+        self.add_command(commands_command)
         self.add_command(usage_command)
         self.add_listener(self._on_guild_join, "on_guild_join")
         self.add_listener(self._on_guild_remove, "on_guild_remove")
@@ -109,12 +111,8 @@ class Axis(commands.Bot):
             await self.load_extension(extension)
             logger.info(f"Loaded extension {extension}")
 
-        self._timeout_renewal_task = asyncio.create_task(
-            timeout_renewal_loop(self)
-        )
-        self._water_reminder_task = asyncio.create_task(
-            water_reminder_loop(self)
-        )
+        self._timeout_renewal_task = asyncio.create_task(timeout_renewal_loop(self))
+        self._water_reminder_task = asyncio.create_task(water_reminder_loop(self))
         self._presence_task = asyncio.create_task(self._update_presence_loop())
 
     async def close(self) -> None:
@@ -155,8 +153,7 @@ class Axis(commands.Bot):
             user_count = sum(guild.member_count for guild in self.guilds)
             user_label = "user" if user_count == 1 else "users"
             custom_status = (
-                f",help — {user_count} {user_label} — "
-                f"{guild_count} {guild_label}"
+                f",help — {user_count} {user_label} — {guild_count} {guild_label}"
             )
             try:
                 await self.change_presence(
@@ -218,8 +215,7 @@ class Axis(commands.Bot):
         self._command_responses[message.id] = response
         delay = max(
             0.0,
-            20.0
-            - (discord.utils.utcnow() - message.created_at).total_seconds(),
+            20.0 - (discord.utils.utcnow() - message.created_at).total_seconds(),
         )
         response.expiry_task = asyncio.create_task(
             self._expire_command_response(message.id, response, delay)

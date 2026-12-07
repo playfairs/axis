@@ -96,9 +96,7 @@ class UrbanDefinitionView(discord.ui.LayoutView):
         definition = self.definitions[self.page]
         details = _format_entry_text(definition.definition, 1600)
         if definition.example:
-            details += (
-                f"\n\n**Example**\n{_format_entry_text(definition.example, 900)}"
-            )
+            details += f"\n\n**Example**\n{_format_entry_text(definition.example, 900)}"
         self.heading.content = f"## {definition.word}"
         self.details.content = details
         self.author.content = f"Added by **{definition.author or 'Unknown'}**"

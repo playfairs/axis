@@ -102,6 +102,8 @@ class LastFMActivity:
             except ValueError:
                 logger.warning("Last.fm returned invalid JSON.")
             except discord.HTTPException as error:
-                logger.warning(f"Failed to update Discord activity (HTTP {error.status}).")
+                logger.warning(
+                    f"Failed to update Discord activity (HTTP {error.status})."
+                )
 
             await asyncio.sleep(self.poll_interval)

@@ -244,9 +244,7 @@ class _DestinationSelect(discord.ui.ChannelSelect):
                 ephemeral=True,
             )
             return
-        if isinstance(channel, discord.Thread) and (
-            channel.archived or channel.locked
-        ):
+        if isinstance(channel, discord.Thread) and (channel.archived or channel.locked):
             await interaction.response.send_message(
                 "Choose an active, unlocked thread.",
                 ephemeral=True,
@@ -524,14 +522,18 @@ async def modlogs_enable(ctx: commands.Context) -> None:
     await _set_modlogs_enabled(ctx, True)
 
 
-@modlogs.command(name="disable", description="Disable modlogs without removing settings.")
+@modlogs.command(
+    name="disable", description="Disable modlogs without removing settings."
+)
 @commands.guild_only()
 @commands.has_guild_permissions(manage_guild=True)
 async def modlogs_disable(ctx: commands.Context) -> None:
     await _set_modlogs_enabled(ctx, False)
 
 
-@modlogs.command(name="reset", description="Clear modlogs settings and disable logging.")
+@modlogs.command(
+    name="reset", description="Clear modlogs settings and disable logging."
+)
 @commands.guild_only()
 @commands.has_guild_permissions(manage_guild=True)
 async def modlogs_reset(ctx: commands.Context) -> None:

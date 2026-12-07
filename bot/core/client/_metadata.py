@@ -375,9 +375,7 @@ def _parameter_examples(
                 if transformer_examples is not None:
                     return transformer_examples
                 if isinstance(annotation_type, type):
-                    examples = ANNOTATION_EXAMPLE_VALUES.get(
-                        annotation_type.__name__
-                    )
+                    examples = ANNOTATION_EXAMPLE_VALUES.get(annotation_type.__name__)
                     if examples is not None:
                         return examples
                 if annotation_type in EXAMPLE_TYPE_VALUES:

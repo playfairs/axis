@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from bot.core.client import _metadata
 from bot.base.imports import DEFAULT_CONTAINER_COLOR, commands, discord, logger
 
+
 @dataclass(slots=True)
 class _GroupPagination:
     page: int
@@ -60,7 +61,9 @@ def _command_details(
         )
     )
     if more:
-        command_type = "Command group" if isinstance(command, commands.Group) else "Command"
+        command_type = (
+            "Command group" if isinstance(command, commands.Group) else "Command"
+        )
         slash_command = getattr(command, "app_command", None)
         extra_details = [
             f"**Type:** {command_type}",
@@ -78,7 +81,9 @@ def _command_details(
         items.extend(
             (
                 discord.ui.Separator(),
-                discord.ui.TextDisplay("### Additional details\n" + "\n".join(extra_details)),
+                discord.ui.TextDisplay(
+                    "### Additional details\n" + "\n".join(extra_details)
+                ),
                 discord.ui.Separator(),
                 discord.ui.TextDisplay(
                     "### Examples\n"
@@ -195,7 +200,9 @@ class _MoreCommandInfoButton(discord.ui.Button["HelpView"]):
     async def callback(self, interaction: discord.Interaction) -> None:
         view = self.view
         if view is None or view.command is None or view.page_command is None:
-            raise TypeError("Command detail button is not attached to a command help view.")
+            raise TypeError(
+                "Command detail button is not attached to a command help view."
+            )
 
         await interaction.response.defer()
         pagination = view.pagination
@@ -332,8 +339,7 @@ class HelpView(discord.ui.LayoutView):
                     not loaded_command.hidden
                     and loaded_command.cog_name != "Jishaku"
                     and (
-                        is_bot_owner
-                        or not _metadata._is_owner_command(loaded_command)
+                        is_bot_owner or not _metadata._is_owner_command(loaded_command)
                     )
                 )
             )
