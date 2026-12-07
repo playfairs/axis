@@ -108,6 +108,8 @@ async def import_lore(
             f"- Skipped duplicates: {summary.skipped_duplicates:,}\n"
             f"- Records requiring defaults: "
             f"{summary.records_requiring_defaults:,}\n"
+            f"- Untranslatable records ({summary.server_encoding}): "
+            f"{summary.untranslatable_records:,}\n"
             f"- Failed records: {summary.failed_records:,}",
             allowed_mentions=discord.AllowedMentions.none(),
         )
