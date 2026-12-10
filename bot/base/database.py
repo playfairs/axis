@@ -23,9 +23,23 @@ SCHEMA_PATH = Path(__file__).parent / "schema" / "schema.sql"
 
 async def initialize_database(database_url: str) -> asyncpg.Pool:
     schema = SCHEMA_PATH.read_text(encoding="utf-8")
-    pool = await asyncpg.create_pool(database_url, min_size=1, max_size=5)
+    pool = await asyncpg.create_pool(
+        database_url,
+        min_size=1,
+        max_size=5,
+        server_settings={"client_encoding": "UTF8"},
+    )
     try:
         async with pool.acquire() as connection:
+            server_encoding = await connection.fetchval("SHOW server_encoding")
+            if (
+                not isinstance(server_encoding, str)
+                or server_encoding.upper() != "UTF8"
+            ):
+                raise RuntimeError(
+                    "Axis requires a UTF-8 PostgreSQL database; "
+                    f"the connected database uses {server_encoding!r}."
+                )
             await connection.execute(schema)
     except BaseException:
         await pool.close()

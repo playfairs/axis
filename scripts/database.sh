@@ -72,7 +72,12 @@ case "$action" in
             --dbname=postgres \
             --set=db_name="$DB" \
             --set=db_user="$USER" <<'SQL'
-SELECT format('CREATE DATABASE %I OWNER %I', :'db_name', :'db_user')
+SELECT format(
+    'CREATE DATABASE %I OWNER %I ENCODING %L TEMPLATE template0',
+    :'db_name',
+    :'db_user',
+    'UTF8'
+)
 WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = :'db_name')
 \gexec
 SQL

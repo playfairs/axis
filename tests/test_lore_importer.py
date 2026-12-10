@@ -4,9 +4,7 @@ from datetime import UTC, datetime
 
 from bot.extensions.lore.importer import (
     LoreBackupError,
-    _filter_records_for_encoding,
     build_lore_import_plan,
-    make_text_representable,
 )
 
 
@@ -96,42 +94,20 @@ class LoreImportPlanTests(unittest.TestCase):
         self.assertEqual(plan.records, ())
         self.assertEqual(plan.failed_records, 1)
 
-    def test_database_encoding_skips_only_untranslatable_records(self) -> None:
+    def test_utf8_text_is_preserved_in_all_imported_text_fields(self) -> None:
         plan = build_lore_import_plan(
             """INSERT INTO lore
             (id, user_id, content, reply_content, legacy_metadata)
             VALUES
-            (123, 456, 'valid', NULL, NULL),
-            (124, 457, 'emoji 😀', NULL, NULL),
-            (125, 458, 'valid', 'reply 😀', NULL),
-            (126, 459, 'valid', NULL, '{"tag": "😀"}'),
-            (127, 460, 'café', NULL, NULL);"""
+            (123, 456, 'café 😀', 'reply 😭', '{"tag": "日本語"}');"""
         )
 
-        records, defaults, untranslatable = _filter_records_for_encoding(
-            plan,
-            "LATIN1",
-        )
-
-        self.assertEqual([record[2] for record in records], [123, 127])
-        self.assertEqual(defaults, 2)
-        self.assertEqual(untranslatable, 3)
-
-        utf8_records, _, utf8_untranslatable = _filter_records_for_encoding(
-            plan,
-            "UTF8",
-        )
-        self.assertEqual(len(utf8_records), 5)
-        self.assertEqual(utf8_untranslatable, 0)
-
-    def test_text_is_replaced_only_when_unrepresentable_in_server_encoding(self) -> None:
+        self.assertEqual(len(plan.records), 1)
+        self.assertEqual(plan.records[0][4], "café 😀")
+        self.assertEqual(plan.records[0][11], "reply 😭")
         self.assertEqual(
-            make_text_representable("café 😭", "LATIN1"),
-            "café ?",
-        )
-        self.assertEqual(
-            make_text_representable("café 😭", "UTF8"),
-            "café 😭",
+            json.loads(plan.records[0][12]),
+            {"_legacy_metadata": {"tag": "日本語"}},
         )
 
     def test_incomplete_transaction_is_rejected(self) -> None:

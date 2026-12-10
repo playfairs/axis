@@ -83,7 +83,7 @@ async def add_lore(
         return
 
     result = await save_lore(pool, referenced_message, referenced_message.content)
-    if result.saved is None:
+    if result is None:
         await ctx.send(
             view=OptInPromptView(
                 target.id,
@@ -93,17 +93,11 @@ async def add_lore(
             allowed_mentions=discord.AllowedMentions.none(),
         )
         return
-    if not result.saved:
+    if not result:
         await ctx.send("Lore has already been added for this message.")
         return
-    response = f"Added lore for {target.mention}."
-    if result.replaced_unrepresentable_characters:
-        response += (
-            "\nSome characters cannot be stored in this database's text "
-            "encoding and were replaced with `?`."
-        )
     await ctx.send(
-        response,
+        f"Added lore for {target.mention}.",
         allowed_mentions=discord.AllowedMentions.none(),
     )
 
@@ -170,7 +164,7 @@ async def add_lore_from_message(
         )
         return
     result = await save_lore(pool, message, content)
-    if result.saved is None:
+    if result is None:
         await interaction.response.send_message(
             view=OptInPromptView(
                 author.id,
@@ -180,20 +174,14 @@ async def add_lore_from_message(
             allowed_mentions=discord.AllowedMentions.none(),
         )
         return
-    if not result.saved:
+    if not result:
         await interaction.response.send_message(
             "Lore has already been added for this message.",
             ephemeral=True,
         )
         return
-    response = f"Added lore for {author.mention}."
-    if result.replaced_unrepresentable_characters:
-        response += (
-            "\nSome characters cannot be stored in this database's text "
-            "encoding and were replaced with `?`."
-        )
     await interaction.response.send_message(
-        response,
+        f"Added lore for {author.mention}.",
         ephemeral=True,
         allowed_mentions=discord.AllowedMentions.none(),
     )

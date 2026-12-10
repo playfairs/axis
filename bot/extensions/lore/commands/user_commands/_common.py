@@ -1,17 +1,9 @@
-from dataclasses import dataclass
 from typing import cast
 
 import asyncpg
 
 from bot.base.imports import commands, discord, logger
 from bot.extensions.lore.filter import FILTERED
-from bot.extensions.lore.importer import make_text_representable
-
-
-@dataclass(frozen=True)
-class LoreSaveResult:
-    saved: bool | None
-    replaced_unrepresentable_characters: bool = False
 
 
 def database_pool(bot: commands.Bot) -> asyncpg.Pool:
@@ -85,7 +77,7 @@ async def save_lore(
     pool: asyncpg.Pool,
     message: discord.Message,
     content: str,
-) -> LoreSaveResult:
+) -> bool | None:
     reply_to_message_id: int | None = None
     reply_to_user_id: int | None = None
     reply_to_content: str | None = None
@@ -138,26 +130,10 @@ async def save_lore(
         )
         consented_user_ids = {row["user_id"] for row in consent_rows}
         if message.author.id not in consented_user_ids:
-            return LoreSaveResult(None)
+            return None
         if reply_to_user_id is not None and reply_to_user_id not in consented_user_ids:
             reply_to_user_id = None
             reply_to_content = None
-
-        server_encoding = await connection.fetchval("SHOW server_encoding")
-        if not isinstance(server_encoding, str):
-            raise TypeError("Could not determine the database server encoding.")
-        original_content = content
-        content = make_text_representable(content, server_encoding)
-        replaced_unrepresentable_characters = content != original_content
-        if reply_to_content is not None:
-            original_reply_to_content = reply_to_content
-            reply_to_content = make_text_representable(
-                reply_to_content,
-                server_encoding,
-            )
-            replaced_unrepresentable_characters |= (
-                reply_to_content != original_reply_to_content
-            )
 
         inserted_id = await connection.fetchval(
             """
@@ -186,17 +162,7 @@ async def save_lore(
             reply_to_user_id,
             reply_to_content,
         )
-        if inserted_id is not None and replaced_unrepresentable_characters:
-            logger.warning(
-                "Lore message %s contains characters not representable in "
-                "database encoding %s; they were replaced with '?'.",
-                message.id,
-                server_encoding,
-            )
-    return LoreSaveResult(
-        inserted_id is not None,
-        replaced_unrepresentable_characters,
-    )
+    return inserted_id is not None
 
 
 async def guild_block_reason(

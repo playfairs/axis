@@ -27,8 +27,6 @@ class _Connection:
         return [{"user_id": 123}]
 
     async def fetchval(self, query: str, *args: object) -> int | str | None:
-        if query == "SHOW server_encoding":
-            return "LATIN1"
         self.insert_arguments = args
         return 456
 
@@ -42,7 +40,7 @@ class _Pool:
 
 
 class LoreSaveTests(unittest.IsolatedAsyncioTestCase):
-    async def test_unrepresentable_message_text_is_replaced_before_insert(self) -> None:
+    async def test_utf8_message_text_is_preserved_before_insert(self) -> None:
         connection = _Connection()
         message = SimpleNamespace(
             id=456,
@@ -55,10 +53,9 @@ class LoreSaveTests(unittest.IsolatedAsyncioTestCase):
 
         result = await save_lore(_Pool(connection), message, "I cried 😭")
 
-        self.assertTrue(result.saved)
-        self.assertTrue(result.replaced_unrepresentable_characters)
+        self.assertTrue(result)
         self.assertIsNotNone(connection.insert_arguments)
-        self.assertEqual(connection.insert_arguments[2], "I cried ?")
+        self.assertEqual(connection.insert_arguments[2], "I cried 😭")
 
 
 if __name__ == "__main__":

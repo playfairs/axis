@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import codecs
 import hashlib
 import json
 import math
@@ -156,8 +155,6 @@ class LoreImportSummary:
     imported: int
     skipped_duplicates: int
     records_requiring_defaults: int
-    server_encoding: str
-    untranslatable_records: int
     failed_records: int
 
 
@@ -628,103 +625,6 @@ def _validate_json_text(value: object) -> None:
             _validate_json_text(item)
 
 
-def _postgres_encoding_codec(server_encoding: str) -> str | None:
-    normalized = server_encoding.upper().replace("_", "").replace("-", "")
-    if normalized == "SQLASCII":
-        return None
-
-    latin_codec_numbers = {
-        1: 1,
-        2: 2,
-        3: 3,
-        4: 4,
-        5: 9,
-        6: 10,
-        7: 13,
-        8: 14,
-        9: 15,
-        10: 16,
-    }
-    latin_match = re.fullmatch(r"LATIN(\d+)", normalized)
-    if latin_match is not None:
-        codec_number = latin_codec_numbers.get(int(latin_match.group(1)))
-        if codec_number is not None:
-            return f"iso8859-{codec_number}"
-
-    windows_match = re.fullmatch(r"WIN(866|874|125[0-8])", normalized)
-    if windows_match is not None:
-        return f"cp{windows_match.group(1)}"
-
-    codecs_by_encoding = {
-        "UTF8": "utf-8",
-        "BIG5": "big5",
-        "EUCCN": "gb2312",
-        "EUCJP": "euc_jp",
-        "EUCKR": "euc_kr",
-        "EUCTW": "euc_tw",
-        "GB18030": "gb18030",
-        "GBK": "gbk",
-        "JOHAB": "johab",
-        "KOI8R": "koi8-r",
-        "KOI8U": "koi8-u",
-        "SJIS": "shift_jis",
-        "UHC": "cp949",
-    }
-    codec = codecs_by_encoding.get(normalized)
-    if codec is None:
-        raise LoreImportSchemaError(
-            "The Lore database server encoding cannot be validated safely."
-        )
-    try:
-        codecs.lookup(codec)
-    except LookupError as error:
-        raise LoreImportSchemaError(
-            "The Lore database server encoding cannot be validated safely."
-        ) from error
-    return codec
-
-
-def _record_is_encodable(record: tuple[object, ...], codec: str | None) -> bool:
-    if codec is None:
-        return True
-    for index in (4, 11, 12):
-        value = record[index]
-        if isinstance(value, str):
-            try:
-                value.encode(codec)
-            except UnicodeEncodeError:
-                return False
-    return True
-
-
-def make_text_representable(text: str, server_encoding: str) -> str:
-    codec = _postgres_encoding_codec(server_encoding)
-    if codec is None:
-        return text
-    return text.encode(codec, errors="replace").decode(codec)
-
-
-def _filter_records_for_encoding(
-    plan: LoreImportPlan,
-    server_encoding: str,
-) -> tuple[tuple[tuple[object, ...], ...], int, int]:
-    codec = _postgres_encoding_codec(server_encoding)
-    records: list[tuple[object, ...]] = []
-    records_requiring_defaults = 0
-    failed_records = 0
-    for record, requires_defaults in zip(
-        plan.records,
-        plan.record_default_flags,
-        strict=True,
-    ):
-        if not _record_is_encodable(record, codec):
-            failed_records += 1
-            continue
-        records.append(record)
-        records_requiring_defaults += int(requires_defaults)
-    return tuple(records), records_requiring_defaults, failed_records
-
-
 def _source_value(values: dict[str, object], field: str) -> object:
     aliases = FIELD_ALIASES[field]
     matches = [
@@ -1024,22 +924,14 @@ async def import_lore_backup(
         )
         target_columns = _check_target_schema(schema_columns)
         imported = 0
-        server_encoding = await connection.fetchval("SHOW server_encoding")
-        if not isinstance(server_encoding, str):
-            raise LoreImportSchemaError(
-                "The Lore database server encoding could not be determined."
-            )
-        records, defaults_count, untranslatable_records = (
-            _filter_records_for_encoding(plan, server_encoding)
-        )
-        if records:
+        if plan.records:
             await connection.execute(
                 f"CREATE TEMP TABLE lore_import_stage ({STAGING_COLUMN_SQL}) "
                 "ON COMMIT DROP"
             )
             await connection.copy_records_to_table(
                 "lore_import_stage",
-                records=records,
+                records=plan.records,
                 columns=STAGING_COLUMNS,
             )
             synthetic_id_conflict = await connection.fetchval(
@@ -1122,9 +1014,7 @@ async def import_lore_backup(
     return LoreImportSummary(
         records_detected=plan.records_detected,
         imported=imported,
-        skipped_duplicates=len(records) - imported,
-        records_requiring_defaults=defaults_count,
-        server_encoding=server_encoding,
-        untranslatable_records=untranslatable_records,
-        failed_records=plan.failed_records + untranslatable_records,
+        skipped_duplicates=len(plan.records) - imported,
+        records_requiring_defaults=plan.records_requiring_defaults,
+        failed_records=plan.failed_records,
     )
