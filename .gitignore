@@ -14,3 +14,4 @@ __pycache__/
 uv
 .DS_Store
 .pytest*
+*.dump
